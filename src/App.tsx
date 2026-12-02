@@ -1,0 +1,38 @@
+import './App.css'
+import CartPage from './Pages/cartPages'
+import Home from "./Pages/Home"
+import { createBrowserRouter, RouterProvider } from "react-router-dom"
+import ProductDetailPage from "./Pages/ProductDetailPage"
+// import WishListPage from './Pages/WishListPage'
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Home />,
+  },
+  {
+    path: "/ProductDetailPage/:id",
+    element: <ProductDetailPage />,
+  },
+  { 
+    path: "cart",
+    element: <CartPage />,
+  },
+  // {
+  //   path: "wishlist",
+  //   element: <WishListPage />,
+  // },
+  
+])
+  
+  
+
+function App() {
+  return(
+    <div>
+      <RouterProvider router={router} />
+    </div>
+  )
+}
+
+export default App
