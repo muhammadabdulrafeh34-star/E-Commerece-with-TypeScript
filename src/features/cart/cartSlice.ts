@@ -28,8 +28,38 @@ const CartSlice = createSlice({
         },
         clearCart: (state) => {
            state.cartItems = []
+        },
+         // Increase Item..
+        IncreaseQty: (state, action) => {
+            // check item id
+            const id = action.payload
+            // check existing item..
+            const existingItems = state.cartItems.findIndex((item) => item.id === id)
+            if (existingItems >= 0) {
+                state.cartItems[existingItems].quantity += 1;
+            }
+        },
+        // decrease item...
+        DecreaseQty: (state, action) => {
+            const id = action.payload
+            const existingItems = state.cartItems.findIndex((item) => item.id === id)
+            if (existingItems >= 0) {
+                state.cartItems[existingItems].quantity -= 1;
+                if (state.cartItems[existingItems].quantity === 0) {
+                    state.cartItems.splice(existingItems, 1)
+        }
+         }
+        },
+        // remove item from cart
+        removeItem: (state, action) => {
+            const id = action.payload
+                state.cartItems = state.cartItems.filter((item) => item.id !== id)
+        },
+        //  cart Total
+        CartTotal: (state) => {
+            state.cartItems = []
         }
     },
 })
-export const {addToCart, removeFromCart, clearCart} = CartSlice.actions;
+export const {addToCart, removeFromCart, clearCart, IncreaseQty, DecreaseQty, removeItem, CartTotal} = CartSlice.actions;
 export default CartSlice;

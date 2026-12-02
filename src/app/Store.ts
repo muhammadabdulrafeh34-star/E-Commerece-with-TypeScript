@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import CartSlice from "../features/cart/CartSlice";
+import CartSlice from "../features/cart/cartSlice";
 import wishListSlice from "../features/wishList/wishList"
 
 export const store = configureStore({

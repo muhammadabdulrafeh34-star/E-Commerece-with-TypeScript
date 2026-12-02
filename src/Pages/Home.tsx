@@ -3,10 +3,11 @@ import { useState, useEffect } from 'react'
 import { getProducts } from "../services/ProductApi"
 import type { Product } from '../types/Product.type'
 import { useAppDispatch } from '../hooks/reduxHooks'
-import { addToCart } from '../features/cart/CartSlice'
+import { addToCart } from '../features/cart/cartSlice'
 import { AddToWishList } from '../features/wishList/wishList'
 import { ShoppingCart, Heart, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { store } from '../app/Store'
 
 function Home() {
   const [products, setProducts] = useState<Product[]>([])
@@ -14,6 +15,8 @@ function Home() {
   const [error, setError] = useState(false)
 
   const dispatch = useAppDispatch()
+
+  
 
   useEffect(() => {
     async function fetchProducts() {
@@ -56,6 +59,9 @@ function Home() {
           >
             Shop Now
           </a>
+          <Link to="/cart"> 
+                  go to cart
+                  </Link>
         </div>
       </section>
 
@@ -131,7 +137,7 @@ function Home() {
 src={item.thumbnail.replace(
   'https://cdn.dummyjson.com',
   '/images'
-)}
+)}    
                       className="h-full w-full object-contain group-hover:scale-110 transition duration-500"
                     />
                   </Link>
@@ -180,13 +186,15 @@ src={item.thumbnail.replace(
                   {/* Add To Cart */}
                   <button
                     disabled={item.stock <= 0}
-                    onClick={() => dispatch(addToCart(item))}
+                   onClick={() => {
+                  dispatch(addToCart(item));
+                  console.log("after dispatch, Redux State:", store.getState());
+                  }}
                     className="w-full mt-5 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold transition"
                   >
                     <ShoppingCart size={19} />
                     Add To Cart
                   </button>
-
                 </div>
               </div>
             ))}

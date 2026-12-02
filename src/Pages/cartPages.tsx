@@ -1,12 +1,18 @@
 import { useAppSelector } from "../hooks/reduxHooks";
 import { Trash2, ShoppingBag, Minus, Plus } from "lucide-react";
-import { addToCart } from "../features/cart/CartSlice";
-import { AddToWishList } from "../features/wishList/wishList";
-import { removeFromCart } from "../features/cart/CartSlice";
-import { clearCart } from "../features/cart/CartSlice";
+import {
+  IncreaseQty,
+  DecreaseQty,
+  removeItem,
+} from "../features/cart/cartSlice";
+import { useAppDispatch } from "../hooks/reduxHooks";
 
 function CartPage() {
   const cartItems = useAppSelector((state) => state.cart.cartItems);
+  console.log("CartPage component rendered with cartItems:", cartItems);
+
+  const dispatch = useAppDispatch();
+
 
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -45,6 +51,7 @@ function CartPage() {
           <div className="lg:col-span-2 space-y-5">
 
             {cartItems.map((item) => (
+              // console.log("Rendering cart item:", item),
               <div
                 key={item.id}
                 className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-5 items-center"
@@ -65,7 +72,8 @@ function CartPage() {
                   </p>
 
                   <div className="flex items-center justify-center sm:justify-start gap-3 mt-4">
-                    <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+                    <button onClick={() => dispatch(IncreaseQty(item))}
+                     className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
                       <Minus size={16} />
                     </button>
 
@@ -73,7 +81,9 @@ function CartPage() {
                       {item.quantity}
                     </span>
 
-                    <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+                    <button
+                     onClick={() => dispatch(DecreaseQty(item))}
+                     className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
                       <Plus size={16} />
                     </button>
                   </div>
@@ -84,7 +94,10 @@ function CartPage() {
                     ${(item.price * item.quantity).toFixed(2)}
                   </p>
 
-                  <button className="mt-4 text-red-500 hover:text-red-700">
+                  <button 
+                    onClick={() => dispatch(removeItem(item))}
+                    className="mt-4 text-red-500 hover:text-red-700"
+                  >
                     <Trash2 size={20} />
                   </button>
                 </div>

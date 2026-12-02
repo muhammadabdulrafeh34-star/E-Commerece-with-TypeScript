@@ -1,5 +1,5 @@
 import './App.css'
-import CartPage from './Pages/cartPages'
+import CartPages from './Pages/cartPages'
 import Home from "./Pages/Home"
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import ProductDetailPage from "./Pages/ProductDetailPage"
@@ -15,8 +15,8 @@ const router = createBrowserRouter([
     element: <ProductDetailPage />,
   },
   { 
-    path: "cart",
-    element: <CartPage />,
+    path: "/cart",
+    element: <CartPages/>,
   },
   // {
   //   path: "wishlist",

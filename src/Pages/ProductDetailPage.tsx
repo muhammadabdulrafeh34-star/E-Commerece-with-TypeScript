@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import type { Product } from '../types/Product.type'
 import { useAppDispatch } from '../hooks/reduxHooks'
-import { addToCart } from '../features/cart/CartSlice'
+import { addToCart } from '../features/cart/cartSlice'
 import { AddToWishList } from '../features/wishList/wishList'
 import {
   ShoppingCart,
@@ -143,7 +143,6 @@ function ProductDetailPage() {
 
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mt-8">
-
               <button
                 disabled={product.stock <= 0}
                 onClick={() => dispatch(addToCart(product))}
@@ -152,7 +151,6 @@ function ProductDetailPage() {
                 <ShoppingCart size={20} />
                 Add To Cart
               </button>
-
               <button
                 onClick={() => dispatch(AddToWishList(product))}
                 className="flex items-center justify-center gap-2 border border-gray-200 hover:bg-red-50 hover:text-red-500 hover:border-red-200 px-6 py-4 rounded-xl font-semibold transition"
