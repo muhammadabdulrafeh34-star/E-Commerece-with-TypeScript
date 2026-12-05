@@ -3,13 +3,14 @@ import { Trash2, ShoppingBag, Minus, Plus } from "lucide-react";
 import {
   IncreaseQty,
   DecreaseQty,
-  removeItem,
+  removeFromCart,
+  clearCart
 } from "../features/cart/cartSlice";
 import { useAppDispatch } from "../hooks/reduxHooks";
 
 function CartPage() {
   const cartItems = useAppSelector((state) => state.cart.cartItems);
-  console.log("CartPage component rendered with cartItems:", cartItems);
+  // console.log("CartPage component rendered with cartItems:", cartItems);
 
   const dispatch = useAppDispatch();
 
@@ -56,9 +57,11 @@ function CartPage() {
                 key={item.id}
                 className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-5 items-center"
               >
-                <img
-                  src={item.thumbnail}
-                  alt={item.title}
+                 <img
+src={item.thumbnail.replace(
+  'https://cdn.dummyjson.com',
+  '/images'
+)}    
                   className="w-28 h-28 object-contain rounded-xl bg-gray-50"
                 />
 
@@ -72,7 +75,7 @@ function CartPage() {
                   </p>
 
                   <div className="flex items-center justify-center sm:justify-start gap-3 mt-4">
-                    <button onClick={() => dispatch(IncreaseQty(item))}
+                    <button onClick={() => dispatch(DecreaseQty(item.id))}
                      className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
                       <Minus size={16} />
                     </button>
@@ -82,7 +85,7 @@ function CartPage() {
                     </span>
 
                     <button
-                     onClick={() => dispatch(DecreaseQty(item))}
+                     onClick={() => dispatch(IncreaseQty(item.id))}
                      className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
                       <Plus size={16} />
                     </button>
@@ -95,7 +98,7 @@ function CartPage() {
                   </p>
 
                   <button 
-                    onClick={() => dispatch(removeItem(item))}
+                    onClick={() => dispatch(removeFromCart(item.id))}
                     className="mt-4 text-red-500 hover:text-red-700"
                   >
                     <Trash2 size={20} />
@@ -103,9 +106,16 @@ function CartPage() {
                 </div>
               </div>
             ))}
-
+              
           </div>
-
+          <div className="flex flex-col gap-5">
+            <button
+              onClick={() => dispatch(clearCart())}
+              className="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-xl font-semibold transition"
+            >
+              Clear Cart
+            </button>
+            </div>
           {/* Order Summary */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 h-fit">
 

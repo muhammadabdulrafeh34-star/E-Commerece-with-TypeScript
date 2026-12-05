@@ -1,23 +1,49 @@
-
 import { useState, useEffect } from 'react'
 import { getProducts } from "../services/ProductApi"
 import type { Product } from '../types/Product.type'
 import { useAppDispatch } from '../hooks/reduxHooks'
 import { addToCart } from '../features/cart/cartSlice'
 import { AddToWishList } from '../features/wishList/wishList'
-import { ShoppingCart, Heart, Package } from 'lucide-react'
+import { ShoppingCart, Heart, Package, Search, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { store } from '../app/Store'
+// import { store } from '../app/Store'
 
 function Home() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [sort, setSort] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
 
   const dispatch = useAppDispatch()
 
-  
+  // const filteredProducts = products.filter((item) =>
+  //   item.title.toLowerCase().includes(search.toLowerCase()) 
+  // )
+  const filteredProducts = products.filter((item) => {
+    const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
 
+    const matchesCategory = category === "all" || ("category" in item && item.category === category);
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sort === "price-asc") return a.price - b.price;
+    if (sort === "price-desc") return b.price - a.price;
+    if (sort === "name-asc") return a.title.localeCompare(b.title);
+    return 0;
+  });
+
+    const productsPerPage = 8;
+    const indexofLastProduct = currentPage * productsPerPage;
+
+    const indexofFirstProduct = indexofLastProduct - productsPerPage;
+    const paginatedProducts = sortedProducts.slice(indexofFirstProduct, indexofLastProduct);
+
+    const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
   useEffect(() => {
     async function fetchProducts() {
       try {
@@ -37,31 +63,62 @@ function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-indigo-700 to-purple-700 text-white px-6 py-16">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-indigo-200 font-medium mb-3">
-            WELCOME TO OUR STORE
-          </p>
+      {/* Search, Category & Sorting Filter */}
+      <section className="max-w-7xl mx-auto px-5 pt-8">
+        <div className="flex flex-col md:flex-row gap-3 bg-white p-3 rounded-2xl border border-gray-200/80 shadow-xs">
+          
+          {/* Search Input */}
+          <div className="relative flex-1">
+            <Search
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-gray-50/80 border border-gray-200 rounded-xl pl-11 pr-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+            />
+          </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold max-w-2xl leading-tight">
-            Discover Products You'll Love
-          </h1>
+          {/* Category Dropdown */}
+          <div className="relative md:w-52">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full appearance-none bg-gray-50/80 border border-gray-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium text-gray-700 outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition cursor-pointer"
+            >
+              <option value="all">All Categories</option>
+              <option value="beauty">Beauty</option>
+              <option value="fragrances">Fragrances</option>
+              <option value="furniture">Furniture</option>
+              <option value="groceries">Groceries</option>
+            </select>
+            <ChevronDown
+              size={18}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
+          </div>
 
-          <p className="text-indigo-100 mt-4 max-w-xl">
-            Find quality products at amazing prices. Shop your favorites
-            and enjoy a great shopping experience.
-          </p>
+          {/* Sorting Dropdown */}
+          <div className="relative md:w-52">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="w-full appearance-none bg-gray-50/80 border border-gray-200 rounded-xl pl-4 pr-10 py-3 text-sm font-medium text-gray-700 outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition cursor-pointer"
+            >
+              <option value="default">Default Sorting</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+            <ChevronDown
+              size={18}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
+          </div>
 
-          <a
-            href="#products"
-            className="inline-block mt-7 bg-white text-indigo-700 px-7 py-3 rounded-xl font-semibold hover:bg-indigo-50 transition"
-          >
-            Shop Now
-          </a>
-          <Link to="/cart"> 
-                  go to cart
-                  </Link>
         </div>
       </section>
 
@@ -118,10 +175,9 @@ function Home() {
 
         {/* Product Grid */}
         {!loading && !error && products.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
 
-            {products.map((item) => (
-                // console.log("Product Item:", item.thumbnail),
+            {paginatedProducts.map((item) => (
               <div
                 key={item.id}
                 className="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition duration-300"
@@ -134,12 +190,11 @@ function Home() {
                     className="h-full w-full"
                   >
                     <img
-src={item.thumbnail.replace(
-  'https://cdn.dummyjson.com',
-  '/images'
-)}    
-                      className="h-full w-full object-contain group-hover:scale-110 transition duration-500"
-                    />
+                      src={item.thumbnail.replace(
+                        'https://cdn.dummyjson.com',
+                        '/images'
+                      )}
+                      className="h-full w-full object-contain group-hover:scale-110 transition duration-500" />
                   </Link>
 
                   <button
@@ -174,11 +229,9 @@ src={item.thumbnail.replace(
                       ${item.price}
                     </span>
 
-                    <span className={`text-xs font-medium px-3 py-1 rounded-full ${
-                      item.stock > 0
+                    <span className={`text-xs font-medium px-3 py-1 rounded-full ${item.stock > 0
                         ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
-                    }`}>
+                        : 'bg-red-100 text-red-700'}`}>
                       {item.stock > 0 ? 'In Stock' : 'Out of Stock'}
                     </span>
                   </div>
@@ -186,10 +239,10 @@ src={item.thumbnail.replace(
                   {/* Add To Cart */}
                   <button
                     disabled={item.stock <= 0}
-                   onClick={() => {
-                  dispatch(addToCart(item));
-                  console.log("after dispatch, Redux State:", store.getState());
-                  }}
+                    onClick={() => {
+                      dispatch(addToCart(item))
+                      // console.log("after dispatch, Redux State:", store.getState());
+                    } }
                     className="w-full mt-5 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold transition"
                   >
                     <ShoppingCart size={19} />
@@ -200,6 +253,32 @@ src={item.thumbnail.replace(
             ))}
 
           </div>
+          <div className="flex items-center justify-center gap-3 mt-10">
+  <button
+    type="button"
+    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+    disabled={currentPage === 1}
+    className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-700 shadow-xs transition hover:bg-gray-50 hover:border-gray-300 disabled:opacity-45 disabled:pointer-events-none"
+  >
+    Prev
+  </button>
+
+  <span className="px-4 py-2 text-sm font-medium rounded-lg bg-gray-50 border border-gray-200/80 text-gray-600">
+    Page <strong className="font-semibold text-gray-900">{currentPage}</strong> of{' '}
+    <strong className="font-semibold text-gray-900">{totalPages}</strong>
+  </span>
+
+  <button
+    type="button"
+    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+    disabled={currentPage === totalPages}
+    className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-700 shadow-xs transition hover:bg-gray-50 hover:border-gray-300 disabled:opacity-45 disabled:pointer-events-none"
+  >
+    Next
+  </button>
+</div>
+            
+            </>
         )}
 
       </section>

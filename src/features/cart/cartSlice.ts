@@ -30,7 +30,7 @@ const CartSlice = createSlice({
            state.cartItems = []
         },
          // Increase Item..
-        IncreaseQty: (state, action) => {
+        IncreaseQty: (state, action : PayloadAction<number>) => {
             // check item id
             const id = action.payload
             // check existing item..
@@ -40,7 +40,7 @@ const CartSlice = createSlice({
             }
         },
         // decrease item...
-        DecreaseQty: (state, action) => {
+        DecreaseQty: (state, action : PayloadAction<number>) => {
             const id = action.payload
             const existingItems = state.cartItems.findIndex((item) => item.id === id)
             if (existingItems >= 0) {
@@ -50,16 +50,7 @@ const CartSlice = createSlice({
         }
          }
         },
-        // remove item from cart
-        removeItem: (state, action) => {
-            const id = action.payload
-                state.cartItems = state.cartItems.filter((item) => item.id !== id)
-        },
-        //  cart Total
-        CartTotal: (state) => {
-            state.cartItems = []
-        }
     },
 })
-export const {addToCart, removeFromCart, clearCart, IncreaseQty, DecreaseQty, removeItem, CartTotal} = CartSlice.actions;
+export const {addToCart, removeFromCart, clearCart, IncreaseQty, DecreaseQty} = CartSlice.actions;
 export default CartSlice;
