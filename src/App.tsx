@@ -5,6 +5,7 @@
   import { createBrowserRouter, RouterProvider } from "react-router-dom"
   import ProductDetailPage from "./Pages/ProductDetailPage"
   import WishList from "./Pages/wishList"
+  import CheckOutPage from './Pages/checkOutPage'
 
   const router = createBrowserRouter([
     {
@@ -27,6 +28,10 @@
       path: "wishlist",
       element: <WishList />,
     },
+    {
+      path: "checkout",
+      element: <CheckOutPage />,
+    }
   ]
   }
   ])

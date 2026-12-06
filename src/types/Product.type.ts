@@ -5,6 +5,8 @@ export type Product = {
     description : string;
     stock : number;
     thumbnail : string;
+    images : string[];
+    category : string;
 };
 
 export type ProductResponse = {

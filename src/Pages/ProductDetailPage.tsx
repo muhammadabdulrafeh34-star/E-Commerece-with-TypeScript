@@ -1,9 +1,7 @@
-
 import { useState, useEffect } from 'react'
-import { getProductById } from "../services/ProductApi"
-import { useParams } from 'react-router-dom'
-import { Link } from 'react-router-dom'
-import type { Product } from '../types/Product.type'
+import { getProductById, getProducts } from "../services/ProductApi"
+import { useParams, Link } from 'react-router-dom'
+import type { Product, images } from '../types/Product.type'
 import { useAppDispatch } from '../hooks/reduxHooks'
 import { addToCart } from '../features/cart/cartSlice'
 import { AddToWishList } from '../features/wishList/wishList'
@@ -25,12 +23,29 @@ function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [selectedImage, setSelectedImage] = useState<string>('')
+  const [products, setProducts] = useState<Product[]>([])
 
-    // console.log("ProductDetailPage component rendered");
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts()
+        setProducts(data.products)
+      } catch (error) {
+        console.error("Failed to fetch products", error)
+      }
+    }
+
+    fetchProducts()
+  }, [])
+
+  const matchProducts = products.filter(
+    (item) => item.id !== product?.id && item.category === product?.category
+  )
+
   useEffect(() => {
     // console.log("useEffect running, ID:", id);
     const fetchProduct = async () => {
-
       try {
         setLoading(true)
         setError(false)
@@ -38,6 +53,7 @@ function ProductDetailPage() {
         const data = await getProductById(Number(id))
         // console.log("Product detail:", data)
         setProduct(data)
+        setSelectedImage(data?.images?.[0] || data?.thumbnail || '')
       } catch (error) {
         // console.error("Product detail fetch failed", error)
         setError(true)
@@ -79,9 +95,11 @@ function ProductDetailPage() {
     )
   }
 
+  // console.log(product.images)
+  const activeImage = selectedImage || product.images[0] || product.thumbnail
+
   return (
     <div className="min-h-screen bg-gray-50 px-5 py-10">
-
       <div className="max-w-7xl mx-auto">
 
         {/* Back Button */}
@@ -96,20 +114,51 @@ function ProductDetailPage() {
         {/* Product Details */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-10">
 
-          {/* Product Image */}
-          <div className="bg-gray-50 rounded-2xl flex items-center justify-center min-h-80 p-8">
-            <img
-            src={product.thumbnail.replace(
-                'https://cdn.dummyjson.com',
+          {/* Product Images Gallery */}
+          <div className="flex flex-col gap-4">
+            <div className="bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center h-80 md:h-96 p-6 overflow-hidden">
+              <img
+                src={activeImage.replace(
+                  'https://cdn.dummyjson.com',
                   '/images'
                 )}
-              className="w-full h-80 object-contain"
-            />
+                alt={product.title}
+                className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
+              />
+            </div>
+
+            {product.images.length > 1 && (
+              <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                {product.images.map((image: string, index: number) => {
+                  const isSelected = activeImage === image
+                  return (
+                    <button
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedImage(image)}
+                      className={`w-20 h-20 shrink-0 rounded-xl bg-gray-50 p-2 border-2 transition ${
+                        isSelected
+                          ? 'border-indigo-600 ring-2 ring-indigo-100'
+                          : 'border-gray-200 hover:border-gray-300 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={image.replace(
+                          'https://cdn.dummyjson.com',
+                          '/images'
+                        )}
+                        alt={`${product.title} view ${index + 1}`}
+                        className="w-full h-full object-contain"
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           {/* Product Information */}
           <div className="flex flex-col justify-center">
-
             <span className="text-indigo-600 font-semibold text-sm">
               PRODUCT DETAILS
             </span>
@@ -130,11 +179,13 @@ function ProductDetailPage() {
 
             {/* Stock */}
             <div className="mt-5">
-              <span className={`inline-flex px-4 py-2 rounded-full text-sm font-semibold ${
-                product.stock > 0
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-red-100 text-red-700'
-              }`}>
+              <span
+                className={`inline-flex px-4 py-2 rounded-full text-sm font-semibold ${
+                  product.stock > 0
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-red-100 text-red-700'
+                }`}
+              >
                 {product.stock > 0
                   ? `${product.stock} Items Available`
                   : 'Out of Stock'}
@@ -151,6 +202,7 @@ function ProductDetailPage() {
                 <ShoppingCart size={20} />
                 Add To Cart
               </button>
+
               <button
                 onClick={() => dispatch(AddToWishList(product))}
                 className="flex items-center justify-center gap-2 border border-gray-200 hover:bg-red-50 hover:text-red-500 hover:border-red-200 px-6 py-4 rounded-xl font-semibold transition"
@@ -158,11 +210,51 @@ function ProductDetailPage() {
                 <Heart size={20} />
                 Wishlist
               </button>
-
             </div>
-
           </div>
         </div>
+
+        {/* Related Products */}
+        {matchProducts.length > 0 && (
+          <div className="mt-12 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-10">
+            <h1 className="text-indigo-600 font-semibold text-sm mb-6">
+              RELATED PRODUCTS
+            </h1>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {matchProducts.map((item) => (
+                <div
+
+                  key={item.id}
+                  className="flex flex-col justify-between bg-gray-50/60 border border-gray-200/80 rounded-2xl p-5 hover:shadow-sm transition"
+                >
+                  <Link
+                    to={`/productDetailPage/${item.id}`}
+                    className="flex flex-col gap-2"
+                  >
+                    <div>
+                      <img
+                        src={item.thumbnail.replace(
+                          'https://cdn.dummyjson.com',
+                          '/images'
+                        )}
+                        alt={item.title}
+                        className="w-full h-40 object-contain bg-white rounded-lg border border-gray-200 p-2"
+                      />
+                      <h3 className="text-lg font-bold text-gray-900 mt-4 line-clamp-1">
+                        {item.title}
+                      </h3>
+                      <p className="text-xl font-bold text-indigo-700 mt-2">
+                        ${item.price.toFixed(2)}
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   )
