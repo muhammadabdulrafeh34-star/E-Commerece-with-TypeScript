@@ -7,13 +7,14 @@ import {
   clearCart
 } from "../features/cart/cartSlice";
 import { useAppDispatch } from "../hooks/reduxHooks";
+import { useNavigate } from "react-router-dom";
 
 function CartPage() {
   const cartItems = useAppSelector((state) => state.cart.cartItems);
   // console.log("CartPage component rendered with cartItems:", cartItems);
 
   const dispatch = useAppDispatch();
-
+  const navigate = useNavigate();
 
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -140,7 +141,10 @@ src={item.thumbnail.replace(
               </span>
             </div>
 
-            <button className="w-full mt-7 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition">
+            <button
+              onClick={() => navigate("/checkout")}
+              className="w-full mt-7 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition"
+            >
               Proceed to Checkout
             </button>
 

@@ -19,3 +19,18 @@ export type ProductResponse = {
 export type CartItem = Product & {
     quantity : number;
 }
+
+export type orderItem = {
+  id: number;
+  title: string;
+  price: number;
+  quantity: number;
+};
+
+export type Order = {
+ orderId: string;
+ items: orderItem[];
+ totalAmount: number;
+ orderDate: string;
+ costumerName: string; 
+}

@@ -1,7 +1,10 @@
 
 import { useState } from 'react'
+import { useAppSelector } from "../hooks/reduxHooks";
 
 function CheckoutPage() {
+  const cartItems = useAppSelector((state) => state.cart.cartItems);
+
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -13,7 +16,25 @@ function CheckoutPage() {
   
   const handleSubmit = (e) => {
     e.preventDefault()
+  
+  const isEmpty = Object.values(formData).some((p) => p.trim() === "")
+  if(isEmpty === true){
+    alert("Please fill all fields before submitting the form.")
+  }else{
+    console.log("Form submitted successfully:", formData)
   }
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  const isEmailValid = emailPattern.test(formData.email)
+  if(isEmailValid === false){
+    alert("Please enter a valid email address.")
+  }
+
+  const phonePattern = /^\d{11}$/
+  const isPhoneValid = phonePattern.test(formData.phone)
+  if(isPhoneValid === false){
+    alert("Please enter a valid phone number.")
+  }
+}
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-5">
@@ -35,7 +56,9 @@ function CheckoutPage() {
               Customer Information
             </h2>
 
-            <form className="space-y-5">
+            <form
+            onSubmit={handleSubmit}
+            className="space-y-5">
 
               <div>
                 <label className="block text-sm font-semibold mb-2">
@@ -45,6 +68,7 @@ function CheckoutPage() {
                   type="text"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+
                   placeholder="Enter your full name"
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
                 />
@@ -111,6 +135,8 @@ function CheckoutPage() {
                   Complete Address
                 </label>
                 <textarea
+                value={formData.address}
+                onChange={(e) => setFormData({...formData, address: e.target.value})}
                   rows={4}
                   placeholder="Enter your complete delivery address"
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
@@ -120,6 +146,8 @@ function CheckoutPage() {
               <button
                 type="button"
                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition"
+                value="Continue to Order"
+                onClick={handleSubmit}
               >
                 Continue to Order
               </button>
@@ -127,31 +155,66 @@ function CheckoutPage() {
             </form>
           </div>
 
-          {/* Order Summary Placeholder */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm h-fit">
-            <h2 className="text-xl font-bold text-gray-800 mb-5">
-              Order Summary
-            </h2>
+          {/* Order Summary */}
+<div className="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-gray-100 h-fit">
+  <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+    <h2 className="text-xl font-bold text-gray-800">
+      Order Summary
+    </h2>
+    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">
+      {cartItems.length} {cartItems.length === 1 ? 'Item' : 'Items'}
+    </span>
+  </div>
 
-            <div className="flex justify-between text-gray-600 mb-4">
-              <span>Subtotal</span>
-              <span>$0.00</span>
-            </div>
-
-            <div className="flex justify-between text-gray-600 mb-4">
-              <span>Shipping</span>
-              <span>$0.00</span>
-            </div>
-
-            <div className="border-t pt-4 flex justify-between font-bold text-lg">
-              <span>Total</span>
-              <span className="text-indigo-600">$0.00</span>
-            </div>
-          </div>
-
+  {/* Cart Items List */}
+  <div className="space-y-3 max-h-64 overflow-y-auto pr-1 border-b border-gray-100 pb-5 mb-5">
+    {cartItems.map((item) => (
+      <div
+        key={item.id}
+        className="flex items-center justify-between gap-3 bg-gray-50/80 px-3.5 py-2.5 rounded-xl border border-gray-100"
+      >
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-gray-800 truncate">
+            {item.title}
+          </p>
+          <span className="text-xs font-medium text-gray-500">
+            Qty: {item.quantity} × ${item.price.toFixed(2)}
+          </span>
         </div>
+
+        <span className="text-sm font-bold text-gray-900 shrink-0">
+          ${(item.price * item.quantity)}
+        </span>
       </div>
+    ))}
+  </div>
+
+  {/* Price Breakdown */}
+  <div className="space-y-3 text-sm">
+    <div className="flex justify-between text-gray-600">
+      <span>Subtotal</span>
+      <span className="font-semibold text-gray-800">${
+        cartItems.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2)
+      }</span>
     </div>
+
+    <div className="flex justify-between text-gray-600">
+      <span>Shipping</span>
+      <span className="font-semibold text-green-600">Free</span>
+    </div>
+  </div>
+
+  {/* Total */}
+  <div className="border-t border-gray-200 mt-5 pt-4 flex items-center justify-between">
+    <span className="text-base font-bold text-gray-900">Total</span>
+    <span className="text-2xl font-extrabold text-indigo-600">
+      ${cartItems.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2)}
+    </span>
+  </div>
+</div>
+    </div>
+          </div>
+        </div>
   )
 }
 
