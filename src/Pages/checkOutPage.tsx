@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { addOrder } from '../features/orderSlice';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +23,7 @@ function CheckoutPage() {
     const grandTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0)
 
   
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
   
   const isEmpty = Object.values(formData).some((p) => p.trim() === "")
@@ -55,7 +55,7 @@ function CheckoutPage() {
   date: new Date().toISOString()
 }
 
-dispatch(addOrder(order))
+dispatch(addOrder(order as Parameters<typeof addOrder>[0]))
 dispatch(clearCart())
 navigate("/OrderConfirmation")
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAppSelector, useAppDispatch } from '../hooks/reduxHooks'
 import { removeFromWishList, clearWishList } from '../features/wishList/wishList'
-import { ShoppingCart, Trash2, Heart, ArrowLeft } from 'lucide-react'
+import { Trash2, Heart, ArrowLeft } from 'lucide-react'
 
 function WishList() {
   const dispatch = useAppDispatch()
