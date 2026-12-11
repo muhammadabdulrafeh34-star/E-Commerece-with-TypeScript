@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getProductById, getProducts } from "../services/ProductApi"
 import { useParams, Link } from 'react-router-dom'
-import type { Product, images } from '../types/Product.type'
+import type { Product } from '../types/Product.type'
 import { useAppDispatch } from '../hooks/reduxHooks'
 import { addToCart } from '../features/cart/cartSlice'
 import { AddToWishList } from '../features/wishList/wishList'
@@ -14,10 +14,6 @@ import {
 
 function ProductDetailPage() {
   const { id } = useParams()
-  // console.log("ProductDetailPage component rendered with ID:", id);
-  const params = useParams();
-// console.log("PARAMS:", params);
-// console.log("ID:", params.id);
   const dispatch = useAppDispatch()
 
   const [product, setProduct] = useState<Product | null>(null)

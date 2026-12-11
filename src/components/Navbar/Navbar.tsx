@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Search, Globe, Heart, ShoppingCart } from 'lucide-react';
+import { Globe, Heart, ShoppingCart } from 'lucide-react';
 
 function Navbar() {
   return (
