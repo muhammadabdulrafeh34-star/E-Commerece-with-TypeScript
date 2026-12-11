@@ -1,26 +1,38 @@
+
 import type { Product } from "../types/Product.type";
 
 export async function getProducts() {
-  const response = await fetch("/api/products");
+  try {
+    const response = await fetch("/api/products");
 
-//   console.log("Response:", response.status);
-
-  const data = await response.json();
-
-//   console.log("Products:", data);
-
-  return data;
-}
-
-export async function getProductById(id: number):Promise<Product> {
-try {
-    const data = await fetch(`/api/products/${id}`);
-    if (!data.ok) {
-        throw new Error(`http error, ${data.status}`)
+    if (!response.ok) {
+      throw new Error(`HTTP Error: ${response.status}`);
     }
-    const response = await data.json();
-    return response;
-} catch (error) {
-    throw error
+
+    const data = await response.json();
+
+    console.log("Products:", data);
+
+    return data;
+  } catch (error) {
+    console.error("getProducts Error:", error);
+    throw error;
+  }
 }
+
+export async function getProductById(id: number): Promise<Product> {
+  try {
+    const data = await fetch(`/api/products/${id}`);
+
+    if (!data.ok) {
+      throw new Error(`HTTP Error: ${data.status}`);
+    }
+
+    const response = await data.json();
+
+    return response;
+  } catch (error) {
+    console.error("getProductById Error:", error);
+    throw error;
+  }
 }
