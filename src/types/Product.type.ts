@@ -1,3 +1,5 @@
+import type { JSX } from "react/jsx-runtime";
+
 export type Product = {
     id : number;
     title : string;
@@ -28,9 +30,19 @@ export type orderItem = {
 };
 
 export type Order = {
- orderId: string;
- items: orderItem[];
- totalAmount: number;
- orderDate: string;
- costumerName: string; 
+ map(arg0: (item: { title: string; }) => JSX.Element): import("react").ReactNode;
+ orderId: number;
+ customer: customer;
+ items: CartItem[];
+ total: number;
+ date: string;
+}
+
+export type customer = {
+  fullName: string;
+  email:string;
+  phone : string;
+  country:string;
+  city:string;
+  address:string;
 }

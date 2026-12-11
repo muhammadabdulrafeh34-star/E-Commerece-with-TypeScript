@@ -6,6 +6,7 @@
   import ProductDetailPage from "./Pages/ProductDetailPage"
   import WishList from "./Pages/wishList"
   import CheckOutPage from './Pages/checkOutPage'
+  import OrderConfirmation from './Pages/OrderConfirmation'
 
   const router = createBrowserRouter([
     {
@@ -25,12 +26,16 @@
       element: <CartPages/>,
     },
     {
-      path: "wishlist",
+      path: "/wishlist",
       element: <WishList />,
     },
     {
-      path: "checkout",
+      path: "/checkout",
       element: <CheckOutPage />,
+    },
+    {
+      path: "/OrderConfirmation",
+      element: <OrderConfirmation />,
     }
   ]
   }

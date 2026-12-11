@@ -1,14 +1,15 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { Order } from "../types/Product.type";
 
 const initialState = {
-    order: [] as unknown[],
+    order: [] as Order[],
 }
 
 const orderSlice = createSlice({
     name: "order",
     initialState: initialState,
     reducers: {
-        addOrder: (state, action: PayloadAction<unknown>) => {
+        addOrder: (state, action: PayloadAction<Order>) => {
             state.order.push(action.payload)
         }
     }})

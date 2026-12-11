@@ -1,33 +1,3 @@
-// import React from 'react'
-// import { clearWishList } from '../features/wishList/wishList'
-// import { useAppSelector } from '../hooks/reduxHooks'
-
-// function wishList() {
-//     const wishList = useAppSelector((item) => item.wishList.wishListItems)
-//   return (
-//     <div>
-//       {wishList.map((item) => 
-//         <div
-//         key={item.id}
-//         >
-//         <div className="flex-1 text-center sm:text-left">
-//                   <h2 className="font-semibold text-lg text-gray-800">
-//                     {item.title}
-//                   </h2>
-
-//                   <p className="text-gray-500 mt-2">
-//                     Price: ${item.price}
-//                   </p>
-//           </div>
-//         </div>
-//     )}
-//     </div> 
-//   )
-// }
-
-// export default wishList
-
-
 import { Link } from 'react-router-dom'
 import { useAppSelector, useAppDispatch } from '../hooks/reduxHooks'
 import { removeFromWishList, clearWishList } from '../features/wishList/wishList'

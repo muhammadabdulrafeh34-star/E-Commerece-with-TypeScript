@@ -1,10 +1,16 @@
 
 import { useState } from 'react'
-import { useAppSelector } from "../hooks/reduxHooks";
+import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
+import { addOrder } from '../features/orderSlice';
+import { useNavigate } from 'react-router-dom';
+import { clearCart } from "../features/cart/cartSlice";
+
 
 function CheckoutPage() {
   const cartItems = useAppSelector((state) => state.cart.cartItems);
 
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -14,12 +20,16 @@ function CheckoutPage() {
     address: '',
   })
   
+    const grandTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0)
+
+  
   const handleSubmit = (e) => {
     e.preventDefault()
   
   const isEmpty = Object.values(formData).some((p) => p.trim() === "")
   if(isEmpty === true){
     alert("Please fill all fields before submitting the form.")
+    return;
   }else{
     console.log("Form submitted successfully:", formData)
   }
@@ -27,15 +37,28 @@ function CheckoutPage() {
   const isEmailValid = emailPattern.test(formData.email)
   if(isEmailValid === false){
     alert("Please enter a valid email address.")
+    return;
   }
 
   const phonePattern = /^\d{11}$/
   const isPhoneValid = phonePattern.test(formData.phone)
   if(isPhoneValid === false){
     alert("Please enter a valid phone number.")
+    return;
   }
+  
+  const order = {
+  orderId: Date.now(),
+  customer: formData,
+  items: cartItems,
+  total: grandTotal,
+  date: new Date().toISOString()
 }
 
+dispatch(addOrder(order))
+dispatch(clearCart())
+navigate("/OrderConfirmation")
+}
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-5">
       <div className="max-w-6xl mx-auto">
@@ -77,7 +100,7 @@ function CheckoutPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-sm font-semibold mb-2">
-                    Email Address
+                    Email   ress
                   </label>
                   <input
                     type="email"
@@ -144,12 +167,11 @@ function CheckoutPage() {
               </div>
 
               <button
-                type="button"
+                type="submit"
                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition"
                 value="Continue to Order"
-                onClick={handleSubmit}
               >
-                Continue to Order
+                Add Order
               </button>
 
             </form>
@@ -203,14 +225,18 @@ function CheckoutPage() {
       <span className="font-semibold text-green-600">Free</span>
     </div>
   </div>
+    
 
+
+ 
   {/* Total */}
   <div className="border-t border-gray-200 mt-5 pt-4 flex items-center justify-between">
     <span className="text-base font-bold text-gray-900">Total</span>
     <span className="text-2xl font-extrabold text-indigo-600">
-      ${cartItems.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2)}
+      ${grandTotal}
     </span>
-  </div>
+
+      </div>
 </div>
     </div>
           </div>
