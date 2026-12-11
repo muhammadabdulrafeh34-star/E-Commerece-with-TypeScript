@@ -6,8 +6,7 @@
   import ProductDetailPage from "./Pages/ProductDetailPage"
   import WishList from "./Pages/wishList"
   import CheckOutPage from './Pages/checkOutPage'
-  import OrderConfirmation from './Pages/OrderConfirmation'
-
+  import OrderConfirmation from "./Pages/OrderConfirmation";
   const router = createBrowserRouter([
     {
       path : "/",
