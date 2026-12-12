@@ -49,6 +49,7 @@ function Home() {
       try {
         const data = await getProducts()
         setProducts(data.products)
+        console.log("Thumbnail URL:", data.products[0].thumbnail);
       } catch (error) {
         // console.log("Products fetch failed", error)
         setError(true)
