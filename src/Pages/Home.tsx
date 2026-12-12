@@ -49,7 +49,6 @@ function Home() {
       try {
         const data = await getProducts()
         setProducts(data.products)
-        console.log("Thumbnail URL:", data.products[0].thumbnail);
       } catch (error) {
         // console.log("Products fetch failed", error)
         setError(true)
@@ -191,11 +190,10 @@ function Home() {
                     className="h-full w-full"
                   >
                     <img
-                      // src={item.thumbnail.replace(
-                      //   'https://cdn.dummyjson.com',
-                      //   '/images'
-                      // )}
-                      src={item.thumbnail}
+                      src={item.thumbnail.replace(
+                        'https://cdn.dummyjson.com',
+                        '/images'
+                      )}
                       className="h-full w-full object-contain group-hover:scale-110 transition duration-500" />
                   </Link>
 

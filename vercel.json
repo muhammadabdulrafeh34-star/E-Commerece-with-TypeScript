@@ -1,9 +1,12 @@
-
 {
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "https://dummyjson.com/:path*"
+    },
+    {
+      "source": "/images/:path*",
+      "destination": "https://cdn.dummyjson.com/:path*"
     }
   ]
 }
