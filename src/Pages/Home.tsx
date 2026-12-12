@@ -190,10 +190,11 @@ function Home() {
                     className="h-full w-full"
                   >
                     <img
-                      src={item.thumbnail.replace(
-                        'https://cdn.dummyjson.com',
-                        '/images'
-                      )}
+                      // src={item.thumbnail.replace(
+                      //   'https://cdn.dummyjson.com',
+                      //   '/images'
+                      // )}
+                      src={item.thumbnail}
                       className="h-full w-full object-contain group-hover:scale-110 transition duration-500" />
                   </Link>
 
