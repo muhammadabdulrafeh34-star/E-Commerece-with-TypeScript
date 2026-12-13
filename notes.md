@@ -4,8 +4,7 @@ src/
 │
 ├── components/
 │   ├── Navbar/
-│   ├── Footer/
-│   └── ProductCard/
+│
 │
 ├── pages/
 │   ├── Home/
