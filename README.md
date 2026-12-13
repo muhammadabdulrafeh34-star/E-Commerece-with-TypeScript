@@ -160,12 +160,6 @@ Follow these steps to run the project locally.
 git https://github.com/muhammadabdulrafeh34-star/E-Commerece-with-TypeScript.git
 ```
 
-### 2. Navigate to the Project Folder
-
-```bash
-cd YOUR_PROJECT_FOLDER
-```
-
 ### 3. Install Dependencies
 
 ```bash
